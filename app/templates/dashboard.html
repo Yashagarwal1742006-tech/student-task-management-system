@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Task Management System</title>
+    <style>
+        body {
+            font-family: Arial;
+            background: #f4f6f9;
+            margin: 40px;
+        }
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+        }
+        input, button {
+            padding: 10px;
+            margin: 5px;
+        }
+        li {
+            padding: 12px;
+            background: #eee;
+            margin: 10px 0;
+        }
+        a { margin-left: 10px; }
+    </style>
+</head>
+<body>
+<div class="container">
+    <h1>Student Task Management System</h1>
+    <p>Organize your academic tasks efficiently.</p>
+
+    <form action="/add" method="POST">
+        <input type="text" name="title"
+               placeholder="Enter task title" required>
+        <button type="submit">Add Task</button>
+    </form>
+
+    <h2>My Tasks</h2>
+    <ul>
+        {% for task in tasks %}
+        <li>
+            <strong>{{ task.title }}</strong>
+            - {{ task.status }}
+
+            <a href="/complete/{{ task.id }}">Complete</a>
+            <a href="/delete/{{ task.id }}">Delete</a>
+        </li>
+        {% else %}
+        <p>No tasks added yet.</p>
+        {% endfor %}
+    </ul>
+</div>
+</body>
+</html>
