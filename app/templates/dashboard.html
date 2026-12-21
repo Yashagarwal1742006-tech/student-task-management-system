@@ -1,57 +1,224 @@
+
 <!DOCTYPE html>
-<html>
+<html lang="en">
 <head>
-    <title>Student Task Management System</title>
-    <style>
-        body {
-            font-family: Arial;
-            background: #f4f6f9;
-            margin: 40px;
-        }
-        .container {
-            max-width: 700px;
-            margin: auto;
-            background: white;
-            padding: 25px;
-            border-radius: 10px;
-        }
-        input, button {
-            padding: 10px;
-            margin: 5px;
-        }
-        li {
-            padding: 12px;
-            background: #eee;
-            margin: 10px 0;
-        }
-        a { margin-left: 10px; }
-    </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TaskFlow | Student Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"
+            defer></script>
 </head>
+
 <body>
-<div class="container">
-    <h1>Student Task Management System</h1>
-    <p>Organize your academic tasks efficiently.</p>
 
-    <form action="/add" method="POST">
-        <input type="text" name="title"
-               placeholder="Enter task title" required>
-        <button type="submit">Add Task</button>
-    </form>
+<div class="app-container">
 
-    <h2>My Tasks</h2>
-    <ul>
+    <!-- Sidebar -->
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">T</div>
+            <span>TaskFlow</span>
+        </div>
+
+        <p class="menu-label">WORKSPACE</p>
+
+        <nav class="navigation">
+            <a href="/" class="nav-link active">
+                <span>▦</span> Dashboard
+            </a>
+            <a href="#tasks" class="nav-link">
+                <span>✓</span> My Tasks
+            </a>
+            <a href="#add-task" class="nav-link">
+                <span>＋</span> Add New Task
+            </a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile">
+                <div class="avatar">S</div>
+                <div>
+                    <strong>Student</strong>
+                    <small>Personal Workspace</small>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="main-content">
+
+        <!-- Topbar -->
+        <header class="topbar">
+            <div>
+                <p class="welcome">STUDENT WORKSPACE</p>
+                <h2>My Dashboard</h2>
+            </div>
+            <div class="topbar-right">
+                <span class="status-dot"></span>
+                <span>Workspace Active</span>
+            </div>
+        </header>
+
+        <!-- Welcome Section -->
+        <section class="welcome-section">
+            <div>
+                <h1>Welcome back! 👋</h1>
+                <p>Stay organized, stay productive. Let's get things done.</p>
+            </div>
+            <a href="#add-task" class="primary-btn">＋ Add New Task</a>
+        </section>
+
+        <!-- Task Statistics -->
+        {% set ns = namespace(total=0, completed=0) %}
+
         {% for task in tasks %}
-        <li>
-            <strong>{{ task.title }}</strong>
-            - {{ task.status }}
-
-            <a href="/complete/{{ task.id }}">Complete</a>
-            <a href="/delete/{{ task.id }}">Delete</a>
-        </li>
-        {% else %}
-        <p>No tasks added yet.</p>
+            {% set ns.total = ns.total + 1 %}
+            {% if task.status|lower == 'completed' %}
+                {% set ns.completed = ns.completed + 1 %}
+            {% endif %}
         {% endfor %}
-    </ul>
+
+        <section class="stats-grid">
+
+            <div class="stat-card">
+                <div class="stat-icon blue">▦</div>
+                <div>
+                    <p>Total Tasks</p>
+                    <h2>{{ ns.total }}</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon green">✓</div>
+                <div>
+                    <p>Completed</p>
+                    <h2>{{ ns.completed }}</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon orange">◷</div>
+                <div>
+                    <p>Pending</p>
+                    <h2>{{ ns.total - ns.completed }}</h2>
+                </div>
+            </div>
+
+            <div class="stat-card">
+                <div class="stat-icon purple">↗</div>
+                <div>
+                    <p>Completion Rate</p>
+                    <h2>{{ ((ns.completed / ns.total) * 100)|round|int if ns.total > 0 else 0 }}%</h2>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- Add Task -->
+        <section class="content-card add-section" id="add-task">
+            <div class="section-heading">
+                <div>
+                    <h2>Create a New Task</h2>
+                    <p>Add your next academic activity.</p>
+                </div>
+            </div>
+
+            <form action="/add" method="POST" id="taskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Task Title</label>
+                    <input
+                        type="text"
+                        id="taskTitle"
+                        name="title"
+                        placeholder="e.g. Complete Python Assignment"
+                        maxlength="100"
+                        required
+                    >
+                    <small id="formError" class="form-error"></small>
+                </div>
+
+                <button type="submit" class="primary-btn">
+                    ＋ Add Task
+                </button>
+            </form>
+        </section>
+
+        <!-- Tasks -->
+        <section class="content-card tasks-section" id="tasks">
+
+            <div class="section-heading">
+                <div>
+                    <h2>My Tasks</h2>
+                    <p>Manage and track your academic activities.</p>
+                </div>
+                <span class="task-count">{{ ns.total }} Tasks</span>
+            </div>
+
+            {% if tasks %}
+            <div class="task-list">
+
+                {% for task in tasks %}
+                <div class="task-card">
+
+                    <div class="task-info">
+                        <div class="task-check {% if task.status|lower == 'completed' %}checked{% endif %}">
+                            {% if task.status|lower == 'completed' %}✓{% else %}•{% endif %}
+                        </div>
+
+                        <div class="task-details">
+                            <h3>{{ task.title }}</h3>
+
+                            <span class="task-status
+                                {% if task.status|lower == 'completed' %}
+                                    completed
+                                {% else %}
+                                    pending
+                                {% endif %}">
+                                {{ task.status }}
+                            </span>
+                        </div>
+                    </div>
+
+                    <div class="task-actions">
+                        {% if task.status|lower != 'completed' %}
+                        <a href="/complete/{{ task.id }}"
+                           class="complete-btn">✓ Complete</a>
+                        {% endif %}
+
+                        <a href="/delete/{{ task.id }}"
+                           class="delete-btn"
+                           onclick="return confirm('Are you sure you want to delete this task?')">
+                            Delete
+                        </a>
+                    </div>
+
+                </div>
+                {% endfor %}
+
+            </div>
+
+            {% else %}
+            <div class="empty-state">
+                <div class="empty-icon">📝</div>
+                <h3>No tasks yet!</h3>
+                <p>Create your first task and start organizing your work.</p>
+                <a href="#add-task" class="primary-btn">＋ Create First Task</a>
+            </div>
+            {% endif %}
+
+        </section>
+
+        <footer class="footer">
+            <p>© 2026 TaskFlow. Built for productive students.</p>
+        </footer>
+
+    </main>
 </div>
+
 </body>
 </html>
